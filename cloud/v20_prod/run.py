@@ -1,4 +1,4 @@
-"""Isolated integration test: copies current history, never writes production."""
+"""Stage V20 output without modifying the source history."""
 import argparse, csv, json, logging, math, shutil
 from pathlib import Path
 from datetime import datetime, timezone
@@ -27,7 +27,6 @@ def rows_for(raw,sid,loc,measure,elevation,cutoff=None):
         t=datetime.fromisoformat(r['observation_time'].replace('Z','+00:00'))
         if t.tzinfo is None or t>datetime.now(timezone.utc):raise ValueError('Invalid observation timestamp')
         if cutoff and t<=cutoff:continue
-        if loc=='Cairngorm Mountain' and (t.hour%4 or t.minute):continue
         temp=number(r.get('air_temperature')); speed=number(r.get('wind_speed')); gust=number(r.get('wind_gust')); deg=number(r.get('wind_direction')); rh=number(r.get('relative_humidity'))
         speed=round(speed/1.609344,1) if speed is not None else None; gust=round(gust/1.609344,1) if gust is not None else None
         direction=collector.COMPASS[int((deg%360+11.25)//22.5)%16] if deg is not None else None
@@ -48,7 +47,24 @@ def main():
     def stamp(r):return datetime.strptime(r[0].removesuffix(' GMT').removesuffix(' BST'),'%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc if not r[0].endswith(' BST') else timezone(__import__('datetime').timedelta(hours=1)))
     cutoff=max(map(stamp,old))
     kin=rows_for(history('0-20000-0-99092',30),'0-20000-0-99092','Kinlochewe','Air Temperature',25)
-    cg=rows_for(history('0-20000-0-03065',7),'0-20000-0-03065','Cairngorm Mountain','Base Station Temperature',1240,cutoff)
+    raw_cg=history('0-20000-0-03065',7)
+    print('Cairngorm historical cutoff:',cutoff.isoformat())
+    print('Cairngorm feed count:',len(raw_cg))
+    for item in sorted(raw_cg,key=lambda r:r['observation_time'])[-12:]:
+        t=datetime.fromisoformat(item['observation_time'].replace('Z','+00:00'))
+        print('Cairngorm candidate:',t.isoformat(),item.get('air_temperature'), 'older than history' if t<=cutoff else 'eligible by time')
+    candidates=rows_for(raw_cg,'0-20000-0-03065','Cairngorm Mountain','Base Station Temperature',1240,cutoff)
+    def slot(t):
+        t=t.astimezone(timezone.utc)
+        return t.replace(hour=t.hour//4*4,minute=0,second=0,microsecond=0)
+    occupied={slot(stamp(r)) for r in old if r[5]=='OK' and 'meteo365.es/' in r[6]}
+    by_slot={}
+    for row in candidates:
+        key=slot(datetime.fromisoformat(row[4]))
+        if row[3] is not None and key not in occupied:
+            by_slot[key]=row
+    cg=[by_slot[k] for k in sorted(by_slot)]
+    print('Cairngorm selected:',[(r[4],r[3]) for r in cg], 'occupied source slots:',len(occupied))
     if not kin or not any(r[3] is not None for r in kin):raise RuntimeError('Kinlochewe history empty')
     if args.require_cairngorm and not any(r[3] is not None for r in cg) and not any(r[5]=="OK" and "meteo365.es/" in r[6] for r in old):
         raise RuntimeError("No valid new-source Cairngorm observation yet; live history unchanged")
