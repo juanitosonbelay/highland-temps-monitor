@@ -1,74 +1,66 @@
-"""Read-only diagnostic: inspect public weather responses and replay GETs."""
-import json
+"""Read-only V20 feed validation; no production writes."""
+import json, csv, math
+from pathlib import Path
 from datetime import datetime, timezone
-from urllib.parse import urlsplit, parse_qsl
-from urllib.request import Request, urlopen
+from urllib.parse import urlsplit, parse_qs, urlencode
+from urllib.request import urlopen, Request
 from playwright.sync_api import sync_playwright
 
-STATIONS = {'Cairngorm Summit': '0-20000-0-03065', 'Kinlochewe': '0-20000-0-99092'}
-PATHS = {'/api/station-latest.php', '/weather-stations/proxy.php'}
+STATIONS = {'Cairngorm Summit':'0-20000-0-03065','Kinlochewe':'0-20000-0-99092'}
 
-def sample(value, depth=0):
-    if depth > 8: return '<nested>'
-    if isinstance(value, dict):
-        return {k: sample(v, depth+1) for k,v in value.items() if not any(s in k.lower() for s in ('token','secret','password','cookie','authorization','apikey','api_key'))}
-    if isinstance(value, list):
-        return {'count': len(value), 'first': [sample(v, depth+1) for v in value[:3]], 'last': [sample(v, depth+1) for v in value[-1:]]}
-    return value[:300] if isinstance(value,str) else value
-
-def show(data):
-    print(json.dumps(sample(data), ensure_ascii=False, default=str)[:16000])
+def fetch(url):
+    with urlopen(Request(url, headers={'User-Agent':'Highland Temps Monitor diagnostic','Accept':'application/json'}), timeout=30) as r:
+        return json.load(r)
 
 def main():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        for name, sid in STATIONS.items():
-            print(f'\n=== {name} {sid} | {datetime.now(timezone.utc).isoformat()} ===')
-            url = f'https://meteo365.es/weather-stations/meteogate/{sid}/'
-            context = browser.new_context(locale='en-GB', timezone_id='Europe/London')
-            page = context.new_page()
-            responses = []
+        browser=p.chromium.launch(headless=True)
+        for name,sid in STATIONS.items():
+            page=browser.new_page(locale='en-GB',timezone_id='Europe/London')
+            urls=set()
             def capture(r):
-                u = urlsplit(r.url)
-                if u.hostname == 'meteo365.es' and u.path in PATHS:
-                    responses.append(r)
-            page.on('response', capture)
-            try:
-                page.goto(url, wait_until='domcontentloaded', timeout=60000)
-                page.wait_for_timeout(8000)
-                print('OVERVIEW:', page.locator('body').inner_text()[:2200])
-                for tab in ('Recent', 'History'):
-                    try:
-                        page.get_by_text(tab, exact=True).first.click(timeout=5000)
-                        page.wait_for_timeout(5000)
-                        print(tab.upper(), page.locator('body').inner_text()[:7000])
-                        for table in page.locator('table').all()[:3]:
-                            print('TABLE:', table.inner_text()[:7000])
-                    except Exception as e:
-                        print(tab, 'unavailable:', type(e).__name__)
-                seen = set()
-                for r in responses:
-                    if r.url in seen: continue
-                    seen.add(r.url)
-                    u = urlsplit(r.url)
-                    params = parse_qsl(u.query, keep_blank_values=True)
-                    sensitive = any(any(s in k.lower() for s in ('token','key','secret','auth','signature','session','password')) for k,v in params)
-                    print('\nFEED:', u.path, 'HTTP', r.status, 'method', r.request.method, 'query keys', [k for k,v in params], 'target ID in URL:', sid in r.url)
-                    try: show(r.json())
-                    except Exception as e: print('JSON unavailable:', type(e).__name__)
-                    if r.request.method != 'GET' or sensitive: continue
-                    try:
-                        req = Request(r.url, headers={'User-Agent':'Highland Temps Monitor diagnostic', 'Accept':'application/json'})
-                        with urlopen(req, timeout=15) as direct:
-                            raw = direct.read(5_000_001)
-                            if len(raw)>5_000_000: raise ValueError('Response too large')
-                            print('DIRECT HTTP:', direct.status)
-                            show(json.loads(raw))
-                    except Exception as e: print('DIRECT failed:', type(e).__name__)
-                print('Unique candidate feeds:', len(seen))
-            except Exception as e: print('Station failed:', type(e).__name__)
-            finally: context.close()
+                u=urlsplit(r.url)
+                if u.hostname=='meteo365.es' and u.path in ('/api/station-latest.php','/weather-stations/proxy.php') and sid in r.url and r.request.method=='GET':
+                    if set(parse_qs(u.query)) <= {'uid','ep','days','resolution','months'}: urls.add(r.url)
+            page.on('response',capture)
+            page.goto(f'https://meteo365.es/weather-stations/meteogate/{sid}/',wait_until='domcontentloaded',timeout=60000)
+            page.wait_for_timeout(8000)
+            for tab in ('Recent','History'):
+                page.get_by_text(tab,exact=True).first.click(timeout=10000)
+                page.wait_for_timeout(5000)
+            histories=[]
+            for url in sorted(urls):
+                data=fetch(url)
+                print(name,'DIRECT URL',url,flush=True)
+                if not isinstance(data,dict): continue
+                if isinstance(data.get('history'),list):
+                    assert data.get('station',{}).get('source_station_id')==sid, 'Wrong station'
+                    if data.get('days')==30: histories.append(data['history'])
+                elif '/api/station-latest.php' in url:
+                    print('LATEST',json.dumps(data),flush=True)
+            if not histories: raise RuntimeError(f'{name}: no 30-day history')
+            history=max(histories,key=len)
+            unique={}
+            for row in history:
+                stamp=datetime.fromisoformat(row['observation_time'].replace('Z','+00:00'))
+                assert stamp.tzinfo is not None and stamp<=datetime.now(timezone.utc), 'Invalid observation time'
+                temp=row.get('air_temperature')
+                if temp is not None and (not isinstance(temp,(int,float)) or not math.isfinite(temp)): raise ValueError('Invalid temperature')
+                if stamp in unique and unique[stamp]!=row: raise ValueError('Conflicting duplicate')
+                unique[stamp]=row
+            rows=[unique[t] for t in sorted(unique)]
+            assert rows and any(r.get('air_temperature') is not None for r in rows)
+            print(name,'history rows',len(history),'unique',len(rows),'valid temperatures',sum(r.get('air_temperature') is not None for r in rows),flush=True)
+            print('FIRST',json.dumps(rows[0]),'LAST',json.dumps(rows[-1]),flush=True)
+            if name=='Kinlochewe':
+                for row in rows: print('KINLOCHEWE_BACKFILL',json.dumps(row,separators=(',',':')),flush=True)
+            page.close()
         browser.close()
-    print('Diagnostic only: no CSV or website changes. Validate station identity, units and timestamps before use.')
+    path=Path(__file__).resolve().parent/'Temperature_Raw_Log_v1_9.csv'
+    with path.open(encoding='utf-8-sig',newline='') as f:
+        reader=csv.DictReader(f); rows=list(reader)
+        assert {'Collected At (UK)','Location','Measurement','Temperature (°C)'}<=set(reader.fieldnames or [])
+    print('Existing CSV read-only check:',len(rows),'rows; last row:',rows[-1]['Collected At (UK)'])
+    print('PASS: diagnostic only; no production writes or deployment')
 
-if __name__ == '__main__': main()
+if __name__=='__main__': main()
