@@ -2023,3 +2023,13 @@
 2026-12-09 16:47:29 GMT,Aviemore,Air Temperature,8.0,,OK,https://wstatmap.com/stations/aviemore-automatic-w-03063,,,,,,,Unavailable
 2026-12-09 15:00:00 GMT,Kinlochewe,Air Temperature,8.62,2026-12-09T15:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-99092/,Source observation; RH=96.0%,25,,,,,Unavailable
 2026-12-09 16:00:00 GMT,Cairngorm Mountain,Base Station Temperature,0.66,2026-12-09T16:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-03065/,Source observation; RH=100.0%,1240,33.3,WNW,38.0,33WNW,OK
+2026-12-09 20:20:26 GMT,A82 Tyndrum,Air Temperature,8.8,"9th of December 2026, 8:10pm 7.9° C Wet Full details Road A82",OK,https://www.traffic.gov.scot/traffic-information/weather-stations,,,,,,,Unavailable
+2026-12-09 20:20:26 GMT,A82 Tyndrum,Road Surface Temperature,7.9,"9th of December 2026, 8:10pm 7.9° C Wet Full details Road A82",OK,https://www.traffic.gov.scot/traffic-information/weather-stations,,,,,,,Unavailable
+2026-12-09 20:20:26 GMT,A82 Spean Bridge,Air Temperature,8.3,"9th of December 2026, 8:10pm 7.6° C Wet Full details Road A82",OK,https://www.traffic.gov.scot/traffic-information/weather-stations,,,,,,,Unavailable
+2026-12-09 20:20:26 GMT,A82 Spean Bridge,Road Surface Temperature,7.6,"9th of December 2026, 8:10pm 7.6° C Wet Full details Road A82",OK,https://www.traffic.gov.scot/traffic-information/weather-stations,,,,,,,Unavailable
+2026-12-09 20:20:26 GMT,CIC Hut,Air Temperature,7.5,Averages updated: 20:20:20 Wed GMT; Latest sample: 20:15,OK,https://holfuy.com/en/weather/1746,Latest populated value in the visible Holfuy Temp. (°C) observations row.,,6.8,NNW,14.9,7NNW,OK
+2026-12-09 20:20:26 GMT,Aonach Mor (650m),Air Temperature,7.0,Averages updated: 20:20:21 Wed GMT :( ... No data from this; Latest sample: 12h,OK,https://holfuy.com/en/weather/296,Latest populated value in the visible Holfuy Temp. (°C) observations row.,,,,,,Not available
+2026-12-09 20:20:26 GMT,Aonach Mor (1185m),Air Temperature,4.5,Averages updated: 20:20:23 Wed GMT; Latest sample: 20:15,OK,https://holfuy.com/en/weather/1365,Latest populated value in the visible Holfuy Temp. (°C) observations row.,,,,,,Not available
+2026-12-09 20:20:26 GMT,Drumochter Pass,Air Temperature,,Averages updated: 20:20:24 Wed GMT :( ... No data from this,Unavailable,https://holfuy.com/en/weather/1531,Could not locate a populated Temp. (°C) observations row on the Holfuy page.,,,,,,Unavailable
+2026-12-09 20:20:26 GMT,Aviemore,Air Temperature,7.0,,OK,https://wstatmap.com/stations/aviemore-automatic-w-03063,,,,,,,Unavailable
+2026-12-09 18:00:00 GMT,Kinlochewe,Air Temperature,8.13,2026-12-09T18:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-99092/,Source observation; RH=98.0%,25,,,,,Unavailable
