@@ -1,8 +1,13 @@
 name: Highland weather cloud
 on:
   workflow_dispatch:
+    inputs:
+      v20_preflight:
+        description: 'Test V20 without publishing'
+        type: boolean
+        default: false
   schedule:
-    - cron: '7 0,4,8,12,16,20 * * *'
+    - cron: '7 3,7,11,15,19,23 * * *'
 permissions:
   contents: write
   pages: write
@@ -21,7 +26,18 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r cloud/requirements.txt
-      - run: python cloud/run.py
+      - name: Collect and render V20
+        if: inputs.v20_preflight == true || vars.HIGHLAND_V20_LIVE == 'true'
+        run: python -u cloud/v20_prod/run.py --require-cairngorm
+      - name: Collect and render V19
+        if: inputs.v20_preflight != true && vars.HIGHLAND_V20_LIVE != 'true'
+        run: python cloud/run.py
+      - name: Stage V20 output
+        if: inputs.v20_preflight == true || vars.HIGHLAND_V20_LIVE == 'true'
+        run: |
+          mkdir -p cloud/site
+          cp cloud/v20_prod/index.html cloud/site/index.html
+          cp cloud/v20_prod/Temperature_Raw_Log_v1_9.csv cloud/Temperature_Raw_Log_v1_9.csv
       - uses: actions/upload-artifact@v4
         with:
           name: weather-test
@@ -29,7 +45,7 @@ jobs:
             cloud/site/index.html
             cloud/Temperature_Raw_Log_v1_9.csv
       - name: Save history and website
-        if: vars.HIGHLAND_CLOUD_LIVE == 'true'
+        if: inputs.v20_preflight != true && vars.HIGHLAND_CLOUD_LIVE == 'true'
         run: |
           cp cloud/site/index.html index.html
           git config user.name 'github-actions[bot]'
@@ -38,11 +54,11 @@ jobs:
           git diff --cached --quiet || git commit -m 'Update Highland weather observations'
           git push
       - uses: actions/upload-pages-artifact@v3
-        if: vars.HIGHLAND_CLOUD_LIVE == 'true'
+        if: inputs.v20_preflight != true && vars.HIGHLAND_CLOUD_LIVE == 'true'
         with:
           path: cloud/site
   deploy:
-    if: vars.HIGHLAND_CLOUD_LIVE == 'true'
+    if: inputs.v20_preflight != true && vars.HIGHLAND_CLOUD_LIVE == 'true'
     needs: collect
     runs-on: ubuntu-latest
     environment:
