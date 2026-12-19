@@ -3872,3 +3872,23 @@
 2026-12-18 21:00:00 GMT,Cairnwell,Air Temperature,0.37,2026-12-18T21:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-03072/,Source observation,924,30.4,SSW,36.2,30SSW,OK
 2026-12-18 22:00:00 GMT,Cairnwell,Air Temperature,0.14,2026-12-18T22:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-03072/,Source observation,924,32.0,S,39.8,32S,OK
 2026-12-18 23:00:00 GMT,Cairnwell,Air Temperature,0.27,2026-12-18T23:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-03072/,Source observation,924,30.2,S,40.5,30S,OK
+2026-12-19 03:40:34 GMT,A82 Tyndrum,Air Temperature,5.1,"19th of December 2026, 3:30am 4.8° C Wet Full details Road A82",OK,https://www.traffic.gov.scot/traffic-information/weather-stations,,,,,,,Unavailable
+2026-12-19 03:40:34 GMT,A82 Tyndrum,Road Surface Temperature,4.8,"19th of December 2026, 3:30am 4.8° C Wet Full details Road A82",OK,https://www.traffic.gov.scot/traffic-information/weather-stations,,,,,,,Unavailable
+2026-12-19 03:40:34 GMT,A82 Spean Bridge,Air Temperature,7.3,"19th of December 2026, 3:30am 4.9° C Dry Full details Road A82",OK,https://www.traffic.gov.scot/traffic-information/weather-stations,,,,,,,Unavailable
+2026-12-19 03:40:34 GMT,A82 Spean Bridge,Road Surface Temperature,4.9,"19th of December 2026, 3:30am 4.9° C Dry Full details Road A82",OK,https://www.traffic.gov.scot/traffic-information/weather-stations,,,,,,,Unavailable
+2026-12-19 03:40:34 GMT,CIC Hut,Air Temperature,2.9,Averages updated: 03:40:27 Sat GMT; Latest sample: 03:30,OK,https://holfuy.com/en/weather/1746,Latest populated value in the visible Holfuy Temp. (°C) observations row.,,19.2,SSW,34.1,19SSW,OK
+2026-12-19 03:40:34 GMT,Aonach Mor (650m),Air Temperature,,Averages updated: 03:40:28 Sat GMT; Latest sample: 03:30,Unavailable,https://holfuy.com/en/weather/296,Could not locate a populated Temp. (°C) observations row on the Holfuy page.,,,,,,Not available
+2026-12-19 03:40:34 GMT,Aonach Mor (1185m),Air Temperature,-1.0,Averages updated: 03:40:30 Sat GMT; Latest sample: 03:30,OK,https://holfuy.com/en/weather/1365,Latest populated value in the visible Holfuy Temp. (°C) observations row.,,,,,,Not available
+2026-12-19 03:40:34 GMT,Drumochter Pass,Air Temperature,,Averages updated: 03:40:32 Sat GMT :( ... No data from this,Unavailable,https://holfuy.com/en/weather/1531,Could not locate a populated Temp. (°C) observations row on the Holfuy page.,,,,,,Unavailable
+2026-12-19 03:40:34 GMT,Aviemore,Air Temperature,6.4,,OK,https://wstatmap.com/stations/aviemore-automatic-w-03063,,,,,,,Unavailable
+2026-12-19 00:00:00 GMT,Kinlochewe,Air Temperature,5.01,2026-12-19T00:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-99092/,Source observation; RH=89.0%,25,,,,,Unavailable
+2026-12-19 03:00:00 GMT,Kinlochewe,Air Temperature,6.16,2026-12-19T03:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-99092/,Source observation; RH=86.0%,25,,,,,Unavailable
+2026-12-19 03:00:00 GMT,Cairngorm Mountain,Base Station Temperature,-1.13,2026-12-19T03:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-03065/,Source observation; RH=100.0%,1240,52.3,SE,62.4,52SE,OK
+2026-12-19 00:00:00 GMT,Balmoral,Air Temperature,5.4,2026-12-19T00:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-99145/,Source observation; RH=84.0%,283,,,,,Unavailable
+2026-12-19 03:00:00 GMT,Balmoral,Air Temperature,5.26,2026-12-19T03:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-99145/,Source observation; RH=89.0%,283,,,,,Unavailable
+2026-12-19 00:00:00 GMT,Braemar,Air Temperature,5.29,2026-12-19T00:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-99089/,Source observation; RH=84.0%,327,,,,,Unavailable
+2026-12-19 03:00:00 GMT,Braemar,Air Temperature,5.24,2026-12-19T03:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-99089/,Source observation; RH=88.0%,327,,,,,Unavailable
+2026-12-19 00:00:00 GMT,Cairnwell,Air Temperature,0.1,2026-12-19T00:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-03072/,Source observation,924,34.0,SSE,44.1,34SSE,OK
+2026-12-19 01:00:00 GMT,Cairnwell,Air Temperature,-0.14,2026-12-19T01:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-03072/,Source observation,924,35.1,SSE,45.4,35SSE,OK
+2026-12-19 02:00:00 GMT,Cairnwell,Air Temperature,0.56,2026-12-19T02:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-03072/,Source observation,924,38.7,SSE,49.4,39SSE,OK
+2026-12-19 03:00:00 GMT,Cairnwell,Air Temperature,0.52,2026-12-19T03:00:00+00:00,OK,https://meteo365.es/weather-stations/meteogate/0-20000-0-03072/,Source observation,924,38.3,SE,47.6,38SE,OK
