@@ -27,7 +27,7 @@ function freshness(){
  document.querySelector('#freshness').textContent=now-Date.parse(end)>6*3600000?'Warning: collection is over six hours old.':'Automatically published observations.';
  const state=stationAvailability(data,sites,now);
  document.querySelector('#station-availability').textContent=state.issues.length?'Recent observations are currently unavailable or out of date for '+state.issues.join(', ')+'. Historical observations remain available. Please check back later for updated readings.':'All weather stations reporting normally (temperature observations).';
- const backup=document.querySelector('#backup-notice');backup.hidden=!state.backup;backup.textContent=state.backup?'Cairngorm Summit (1240m) is currently using its backup weather data source. Reading time is retrieval time; observation age is unverified.':'';
+ const backup=document.querySelector('#backup-notice');backup.hidden=!state.backup;backup.textContent=state.backup?'Cairngorm Summit (1240m) is currently using its backup weather data source.':'';
 } freshness();setInterval(freshness,60000);
 
 const chartNodes=new Map();
