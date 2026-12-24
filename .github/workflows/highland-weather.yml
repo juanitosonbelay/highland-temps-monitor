@@ -32,7 +32,7 @@ jobs:
       - run: pip install -r cloud/requirements.txt
       - name: Collect and render V20.1
         if: vars.HIGHLAND_V201_LIVE == 'true' || inputs.v201_preflight == true
-        run: python -u cloud/v20_1_prod/run.py --require-cairngorm ${{ inputs.v201_preflight == true && '--require-southern' || '' }}
+        run: python -u cloud/v20_1_prod/run.py --require-cairngorm ${{ inputs.v201_preflight == true && '--require-southern' || '' }} ${{ (inputs.v201_preflight == true || vars.HIGHLAND_V202_FALLBACK == 'true') && '--cairngorm-fallback' || '' }}
       - name: Collect and render V20
         if: inputs.v201_preflight != true && vars.HIGHLAND_V201_LIVE != 'true' && (inputs.v20_preflight == true || vars.HIGHLAND_V20_LIVE == 'true')
         run: python -u cloud/v20_prod/run.py --require-cairngorm
