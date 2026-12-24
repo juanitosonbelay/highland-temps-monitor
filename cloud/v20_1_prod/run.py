@@ -1,7 +1,7 @@
 """Stage V20 output without modifying the source history."""
 import argparse, csv, json, logging, math, shutil
 from pathlib import Path
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 import requests
 import collector
@@ -35,10 +35,19 @@ def rows_for(raw,sid,loc,measure,elevation,cutoff=None):
         seen[t]=row
     return [seen[t] for t in sorted(seen)]
 
+def fallback_row(now):
+    html=collector.http_get(collector.URL_CAIRNGORM).text
+    reading=collector.add_wind(collector.parse_cairngorm(html),html,'cairngorm')
+    if reading.temperature_c is None or not -50 <= reading.temperature_c <= 45:
+        raise ValueError('Summit temperature missing or implausible')
+    t=datetime.now(timezone.utc).replace(microsecond=0)
+    return [t.astimezone(UK).strftime('%Y-%m-%d %H:%M:%S %Z'), 'Cairngorm Mountain','Base Station Temperature',reading.temperature_c,'','OK',collector.URL_CAIRNGORM,'Summit Weather Conditions; retrieval time only; observation timestamp unverified',1240,reading.wind_speed,reading.wind_direction,reading.wind_gust,collector.wind_label(reading.wind_speed,reading.wind_direction),reading.wind_status]
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--require-cairngorm", action="store_true")
     parser.add_argument("--require-southern", action="store_true")
+    parser.add_argument("--cairngorm-fallback", action="store_true")
     args=parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     src=ROOT.parent/collector.NEW_CSV; out=ROOT/collector.NEW_CSV
@@ -48,16 +57,25 @@ def main():
     def stamp(r):return datetime.strptime(r[0].removesuffix(' GMT').removesuffix(' BST'),'%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc if not r[0].endswith(' BST') else timezone(__import__('datetime').timedelta(hours=1)))
     cutoff=max(map(stamp,old))
     kin=rows_for(history('0-20000-0-99092',30),'0-20000-0-99092','Kinlochewe','Air Temperature',25)
-    raw_cg=history('0-20000-0-03065',7)
+    try:
+        raw_cg=history('0-20000-0-03065',7)
+    except Exception:
+        if not args.cairngorm_fallback: raise
+        LOG.exception('Cairngorm primary request failed')
+        raw_cg=[]
     print('Cairngorm historical cutoff:',cutoff.isoformat())
     print('Cairngorm feed count:',len(raw_cg))
     for item in sorted(raw_cg,key=lambda r:r['observation_time'])[-12:]:
         t=datetime.fromisoformat(item['observation_time'].replace('Z','+00:00'))
         print('Cairngorm candidate:',t.isoformat(),item.get('air_temperature'), 'older than history' if t<=cutoff else 'eligible by time')
-    candidates=rows_for(raw_cg,'0-20000-0-03065','Cairngorm Mountain','Base Station Temperature',1240,cutoff)
+    candidates=rows_for(raw_cg,'0-20000-0-03065','Cairngorm Mountain','Base Station Temperature',1240,None if args.cairngorm_fallback else cutoff)
     def slot(t):
         t=t.astimezone(timezone.utc)
         return t.replace(hour=t.hour//4*4,minute=0,second=0,microsecond=0)
+    if args.cairngorm_fallback:
+        primary_old=[stamp(r) for r in old if r[5]=='OK' and 'meteo365.es/' in r[6]]
+        if primary_old:
+            candidates=[r for r in candidates if datetime.fromisoformat(r[4])>min(primary_old)]
     occupied={slot(stamp(r)) for r in old if r[5]=='OK' and 'meteo365.es/' in r[6]}
     by_slot={}
     for row in candidates:
@@ -65,6 +83,22 @@ def main():
         if row[3] is not None and key not in occupied:
             by_slot[key]=row
     cg=[by_slot[k] for k in sorted(by_slot)]
+    if args.cairngorm_fallback:
+        now=datetime.now(timezone.utc)
+        valid=[datetime.fromisoformat(r[4]) for r in candidates if r[3] is not None]
+        latest=max(valid,default=None)
+        print('Cairngorm primary latest:',latest)
+        if latest is None or now-latest>timedelta(hours=4):
+            already=any(r[5]=='OK' and 'cairngormmountain.co.uk' in r[6] and slot(stamp(r))==slot(now) for r in old)
+            if not already:
+                try:
+                    row=fallback_row(now)
+                    cg.append(row)
+                    print('Cairngorm fallback selected:',row)
+                except Exception:
+                    LOG.exception('Cairngorm fallback failed; no fabricated observation')
+        else:
+            print('Cairngorm primary fresh; fallback not needed')
     print('Cairngorm selected:',[(r[4],r[3]) for r in cg], 'occupied source slots:',len(occupied))
     if not kin or not any(r[3] is not None for r in kin):raise RuntimeError('Kinlochewe history empty')
     if args.require_cairngorm and not any(r[3] is not None for r in cg) and not any(r[5]=="OK" and "meteo365.es/" in r[6] for r in old):
